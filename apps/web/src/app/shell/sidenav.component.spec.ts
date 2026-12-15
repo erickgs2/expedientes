@@ -15,8 +15,24 @@ import { SIDENAV_COLLAPSED_KEY, SidenavStateService } from './sidenav-state.serv
 
 /** Just what the shell reads from AuthService: the user, their plan and their permissions. */
 function fakeAuth(permissions: string[] | null) {
-  const currentUser = signal<{ permissions: string[]; plan: { tier: string }; pendingLegal: [] } | null>(
-    permissions ? { permissions, plan: { tier: 'PREMIUM' }, pendingLegal: [] } : null
+  const currentUser = signal<{
+    fullName: string;
+    roleName: string;
+    clinic: { id: string; name: string };
+    permissions: string[];
+    plan: { tier: string };
+    pendingLegal: [];
+  } | null>(
+    permissions
+      ? {
+          fullName: 'Ana Ruiz',
+          roleName: 'Médica',
+          clinic: { id: 'c1', name: 'Clínica Lotus' },
+          permissions,
+          plan: { tier: 'PREMIUM' },
+          pendingLegal: [],
+        }
+      : null
   );
   return {
     currentUser,
@@ -127,7 +143,7 @@ describe('SidenavComponent', () => {
     const fixture = TestBed.createComponent(SidenavComponent);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    const toggle = el.querySelector<HTMLButtonElement>('.row.toggle');
+    const toggle = el.querySelector<HTMLButtonElement>('.head .toggle');
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
 
     toggle?.click();
@@ -168,7 +184,57 @@ describe('SidenavComponent', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.classList.contains('collapsed')).toBe(false);
-    expect(el.querySelector('.row.toggle')).toBeNull();
+    expect(el.querySelector('.toggle')).toBeNull();
+    expect(el.querySelector('.head button')?.getAttribute('aria-label')).toBe('shell.closeMenu');
+  });
+
+  it('shows who is signed in and the clinic, and takes the identity to the profile', () => {
+    configure([]);
+    const fixture = TestBed.createComponent(SidenavComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.brand .clinic')?.textContent?.trim()).toBe('Clínica Lotus');
+    const profile = el.querySelector('.account a.profile');
+    expect(profile?.getAttribute('href')).toBe('/perfil');
+    expect(profile?.querySelector('.name')?.textContent?.trim()).toBe('Ana Ruiz');
+    expect(profile?.querySelector('.role')?.textContent?.trim()).toBe('Médica');
+  });
+
+  it('names every icon-only control, expanded or collapsed', () => {
+    configure([]);
+    const fixture = TestBed.createComponent(SidenavComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const names = () => Array.from(el.querySelectorAll('.tool')).map((b) => b.getAttribute('aria-label'));
+    const expected = ['shell.collapseMenu', 'shell.language', 'shell.toggleTheme', 'shell.logout'];
+    expect(names()).toEqual(expected);
+    expect(el.querySelector('.prefs')?.getAttribute('aria-label')).toBe('shell.preferences');
+
+    el.querySelector<HTMLButtonElement>('.toggle')?.click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['shell.expandMenu', ...expected.slice(1)]);
+    expect(el.querySelector('.account a.profile')?.getAttribute('aria-label')).toBe('shell.profile');
+    expect(el.querySelector('a.brand')?.getAttribute('aria-label')).toBe('shell.title');
+  });
+
+  it('asks to sign out from the foot', () => {
+    configure([]);
+    const fixture = TestBed.createComponent(SidenavComponent);
+    fixture.detectChanges();
+    const out = vi.fn();
+    fixture.componentInstance.logout.subscribe(out);
+    fixture.nativeElement.querySelector('.account .logout')?.click();
+    expect(out).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the current page with aria-current', async () => {
+    configure([]);
+    await TestBed.inject(Router).navigateByUrl('/pacientes');
+    const fixture = TestBed.createComponent(SidenavComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const current = Array.from(fixture.nativeElement.querySelectorAll('nav [aria-current="page"]')) as HTMLElement[];
+    expect(current.map((a) => a.getAttribute('href'))).toEqual(['/pacientes']);
   });
 
   // M1: a tap on the page already shown must close the drawer too.

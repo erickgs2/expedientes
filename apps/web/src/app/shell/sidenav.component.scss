@@ -1,7 +1,8 @@
-// The side navigation: a Proof Grey column behind one hairline, ink rows, and the rose dot only on
-// the current page (DESIGN.md: The One Mark Rule, The Hairline Rule).
+// Side navigation (DESIGN.md › Side navigation): a Proof Grey column behind one hairline; the
+// current page is a pearl plate with the one rose dot. Hover is one tonal step, never a shadow.
 :host {
   --nav-width: 248px;
+  --nav-ease: cubic-bezier(0.2, 0, 0, 1);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -10,18 +11,15 @@
   position: sticky;
   top: 0;
   flex: none;
-  overflow-x: hidden;
-  overflow-y: auto;
+  // The places scroll on their own; if even their minimum doesn't fit, the whole column scrolls.
+  overflow: hidden auto;
   padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
   background: var(--mat-sys-surface-container-low);
   color: var(--mat-sys-on-surface);
   border-right: 1px solid var(--plate-line);
-  transition: width 200ms ease;
+  transition: width 200ms var(--nav-ease);
 }
-// 72px rail: a row needs 12px padding + a 24px icon = 36px. With 12px on both sides and a classic
-// (~17px) scrollbar only ~30px remain and the icons get clipped, so the right padding shrinks to 4px:
-// without a scrollbar the icons stay centred (12 + 12 = 24px from the left), and with one the row
-// still gets ~38px.
+// 72px rail: every icon centred; 4px on the right so a classic scrollbar never clips an icon.
 :host(.collapsed) {
   --nav-width: 72px;
   padding-right: 4px;
@@ -37,120 +35,286 @@ ul {
   margin: 0;
   padding: 0;
 }
+mat-icon {
+  flex: none;
+}
+
+// Brand
 .head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 4px;
+  flex: none;
   min-height: 64px;
+  padding: 10px 0 6px;
 }
-.brand {
+.brand,
+.row,
+.tool {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  color: inherit;
+  min-height: 44px;
+  border-radius: var(--plate-radius);
   text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  outline-offset: -2px;
+}
+.brand {
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 10px;
+  color: inherit;
+}
+.brand-text,
+.who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.wordmark {
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: -0.02em;
-  white-space: nowrap;
+}
+.clinic,
+.name,
+.role {
   overflow: hidden;
+  text-overflow: ellipsis;
 }
+.clinic,
+.role {
+  color: var(--mat-sys-on-surface-variant);
+}
+.clinic,
+.role,
+.meta {
+  font-size: 0.75rem;
+}
+.clinic {
+  font-weight: 500;
+}
+
+// Places: always at least ~3 rows tall, so a short window or high zoom never squeezes them away.
 nav {
-  flex: 1;
-  padding: 8px 0;
+  flex: 1 1 auto;
+  min-height: 152px;
+  overflow: hidden auto;
+  padding: 6px 0 12px;
 }
-.foot {
-  padding: 8px 0 12px;
+// Administration stands apart behind a hairline and 12px of air.
+.section {
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--plate-line);
 }
-.row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+
+.row,
+.tool {
   box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  margin: 1px 0;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
   background: none;
   color: var(--mat-sys-on-surface-variant);
   font: inherit;
-  font-size: 0.875rem;
-  text-align: left;
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
   cursor: pointer;
-  outline-offset: -2px;
+  transition:
+    background-color 120ms var(--nav-ease),
+    color 120ms var(--nav-ease),
+    border-color 120ms var(--nav-ease);
 }
-.row:hover {
+.row {
+  position: relative;
+  gap: 12px;
+  width: 100%;
+  margin: 2px 0;
+  padding: 0 24px 0 11px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+}
+.row:hover,
+.tool:hover,
+.brand:hover {
   background: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface);
 }
-.row mat-icon {
-  flex: none;
+.row:active,
+.tool:active {
+  background: var(--mat-sys-surface-container-high);
 }
 .label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: opacity 150ms ease;
+  transition: opacity 150ms var(--nav-ease);
 }
-.meta {
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+.row.active {
+  background: var(--mat-sys-surface);
+  border-color: var(--plate-line);
 }
 .row.active,
 .row.group-active {
   color: var(--mat-sys-on-surface);
   font-weight: 600;
 }
-// The registration dot marks where you are, as in the platform portal. A group carries it while its
-// active child is out of sight (rail collapsed, or the section folded).
+// The rose dot; a group carries it while its active child is out of sight.
 .row.active::after,
 .row.group-marked::after {
   content: '';
   position: absolute;
   right: 10px;
-  top: 50%;
+  top: calc(50% - 3px);
   width: 6px;
   height: 6px;
-  margin-top: -3px;
   border-radius: 50%;
   background: var(--plate-mark);
 }
+.row.group {
+  padding-right: 11px;
+}
+.row.group.group-marked::after {
+  right: 40px;
+}
 .chevron {
-  transition: transform 150ms ease;
+  color: var(--mat-sys-on-surface-variant);
+  transition:
+    transform 150ms var(--nav-ease),
+    opacity 150ms var(--nav-ease);
 }
 [aria-expanded='true'] > .chevron {
   transform: rotate(180deg);
 }
-.sub .row {
-  padding-left: 24px;
+// Its pages hang from a hairline under the section's icon, with 20px icons; still 44px targets.
+.sub {
+  margin: 2px 0 0 23px;
+  border-left: 1px solid var(--plate-line);
+
+  .row {
+    gap: 10px;
+    padding: 8px 24px 8px 12px;
+    margin-left: 8px;
+    width: calc(100% - 8px);
+    white-space: normal;
+  }
+  .label {
+    line-height: 1.3;
+  }
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
 }
+
+// Preferences and account
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: none;
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--plate-line);
+}
+// 48×44 icon controls, the icon on the rows' 24px line.
+.tool {
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 48px;
+  padding: 0 12px;
+  border: 0;
+}
+.meta {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.prefs,
+.account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.account {
+  margin-top: 4px;
+}
+.profile {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  min-height: 56px;
+  margin: 0;
+  gap: 10px;
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+  font-size: 32px;
+  color: var(--mat-sys-secondary);
+}
+.who {
+  line-height: 1.25;
+}
+.name {
+  color: var(--mat-sys-on-surface);
+  font-weight: 600;
+}
+.role {
+  font-weight: 400;
+}
+
+// Short window or high zoom: the places keep their full height and the whole column scrolls as
+// one (no nested scroller); the account row compacts to the 44px floor.
+@media (max-height: 560px) {
+  nav {
+    flex-shrink: 0;
+  }
+  .profile {
+    min-height: 44px;
+  }
+}
+
+// Collapsed rail: icons only, one column.
 :host(.collapsed) {
-  .brand .label,
-  .row .label,
-  .meta,
+  .head,
+  .prefs,
+  .account {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .row {
+    padding-right: 11px;
+  }
+  .tool {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .label,
   .chevron {
     opacity: 0;
+  }
+  .meta {
+    display: none;
   }
   .row.active::after,
   .row.group-marked::after {
     right: 4px;
   }
 }
-.mat-mdc-menu-item.active {
+
+.mat-mdc-menu-item.active,
+.mat-mdc-menu-item[aria-current='true'] {
   font-weight: 600;
 }
+
 @media (prefers-reduced-motion: reduce) {
   :host,
+  .row,
+  .tool,
   .label,
   .chevron {
     transition: none;
