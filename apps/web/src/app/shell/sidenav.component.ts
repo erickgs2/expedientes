@@ -17,9 +17,11 @@ import { SidenavStateService } from './sidenav-state.service';
 import { ThemeService } from './theme.service';
 
 /**
- * The clinic's side navigation: brand, the declarative `NAV_ITEMS` filtered by permission, and the
- * account controls at its foot. As a `rail` (desktop) it can collapse to icons; as a `drawer`
- * (phones and tablets, inside a mat-sidenav) it is always expanded.
+ * The clinic's side navigation, in four bands: the brand (with the clinic's name and the collapse
+ * control), the declarative `NAV_ITEMS` filtered by permission (Administration set apart as its own
+ * section), the preferences (language, theme) and, at the foot, who is signed in with the way out.
+ * As a `rail` (desktop) it can collapse to icons; as a `drawer` (phones and tablets, inside a
+ * mat-sidenav) it is always expanded.
  */
 @Component({
   selector: 'app-sidenav',
@@ -41,12 +43,9 @@ import { ThemeService } from './theme.service';
     '[class.drawer]': "variant() === 'drawer'",
   },
   template: `
-    <ng-template #row let-icon="icon" let-key="key" let-meta="meta">
+    <ng-template #row let-icon="icon" let-key="key">
       <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
       <span class="label">{{ key | transloco }}</span>
-      @if (meta) {
-        <span class="meta">{{ meta }}</span>
-      }
     </ng-template>
 
     <ng-template #link let-item>
@@ -74,11 +73,28 @@ import { ThemeService } from './theme.service';
         [attr.aria-label]="collapsed() ? ('shell.title' | transloco) : null"
       >
         <app-brand-mark />
-        <span class="label">{{ 'shell.title' | transloco }}</span>
+        <span class="brand-text label">
+          <span class="wordmark">{{ 'shell.title' | transloco }}</span>
+          @if (clinicName(); as clinic) {
+            <span class="clinic">{{ clinic }}</span>
+          }
+        </span>
       </a>
       @if (variant() === 'drawer') {
-        <button mat-icon-button type="button" (click)="closeDrawer.emit()" [attr.aria-label]="'shell.closeMenu' | transloco">
-          <mat-icon>close</mat-icon>
+        <button type="button" class="tool" (click)="closeDrawer.emit()" [attr.aria-label]="'shell.closeMenu' | transloco">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="tool toggle"
+          (click)="state.toggle()"
+          [attr.aria-expanded]="!collapsed()"
+          [attr.aria-label]="(collapsed() ? 'shell.expandMenu' : 'shell.collapseMenu') | transloco"
+          [matTooltip]="(collapsed() ? 'shell.expandMenu' : 'shell.collapseMenu') | transloco"
+          matTooltipPosition="right"
+        >
+          <mat-icon aria-hidden="true">{{ collapsed() ? 'menu' : 'menu_open' }}</mat-icon>
         </button>
       }
     </div>
@@ -86,7 +102,7 @@ import { ThemeService } from './theme.service';
     <nav [attr.aria-label]="'shell.menu' | transloco">
       <ul>
         @for (item of items(); track item.id) {
-          <li>
+          <li [class.section]="!!item.children">
             @if (item.children; as children) {
               @if (collapsed()) {
                 <button
@@ -105,7 +121,7 @@ import { ThemeService } from './theme.service';
               } @else {
                 <button
                   type="button"
-                  class="row"
+                  class="row group"
                   [class.group-active]="groupActive(item)"
                   [class.group-marked]="groupActive(item) && !openGroups()[item.id]"
                   [attr.aria-expanded]="!!openGroups()[item.id]"
@@ -131,34 +147,73 @@ import { ThemeService } from './theme.service';
 
     <div class="foot">
       @if (showPremium()) {
-        <button type="button" class="row" (click)="openPlanCompare()" [attr.aria-label]="collapsed() ? ('shell.nav.premium' | transloco) : null" [matTooltip]="'shell.nav.premium' | transloco" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-          <ng-container *ngTemplateOutlet="row; context: { icon: 'workspace_premium', key: 'shell.nav.premium' }" />
-        </button>
-      }
-      <ng-container *ngTemplateOutlet="link; context: { $implicit: profileItem }" />
-      <button type="button" class="row" [matMenuTriggerFor]="langMenu" [attr.aria-label]="'shell.language' | transloco" [matTooltip]="'shell.language' | transloco" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-        <ng-container *ngTemplateOutlet="row; context: { icon: 'translate', key: 'shell.language', meta: lang().toUpperCase() }" />
-      </button>
-      <button type="button" class="row" (click)="theme.toggle()" [attr.aria-label]="collapsed() ? ('shell.toggleTheme' | transloco) : null" [matTooltip]="'shell.toggleTheme' | transloco" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-        <ng-container *ngTemplateOutlet="row; context: { icon: theme.mode() === 'light' ? 'dark_mode' : 'light_mode', key: 'shell.toggleTheme' }" />
-      </button>
-      <button type="button" class="row" (click)="logout.emit()" [attr.aria-label]="collapsed() ? ('shell.logout' | transloco) : null" [matTooltip]="'shell.logout' | transloco" matTooltipPosition="right" [matTooltipDisabled]="!collapsed()">
-        <ng-container *ngTemplateOutlet="row; context: { icon: 'logout', key: 'shell.logout' }" />
-      </button>
-      @if (variant() === 'rail') {
         <button
           type="button"
-          class="row toggle"
-          (click)="state.toggle()"
-          [attr.aria-expanded]="!collapsed()"
-          [attr.aria-label]="(collapsed() ? 'shell.expandMenu' : 'shell.collapseMenu') | transloco"
-          [matTooltip]="'shell.expandMenu' | transloco"
+          class="row premium"
+          (click)="openPlanCompare()"
+          [attr.aria-label]="collapsed() ? ('shell.nav.premium' | transloco) : null"
+          [matTooltip]="'shell.nav.premium' | transloco"
           matTooltipPosition="right"
           [matTooltipDisabled]="!collapsed()"
         >
-          <ng-container *ngTemplateOutlet="row; context: { icon: collapsed() ? 'menu' : 'menu_open', key: 'shell.collapseMenu' }" />
+          <ng-container *ngTemplateOutlet="row; context: { icon: 'workspace_premium', key: 'shell.nav.premium' }" />
         </button>
       }
+
+      <div class="prefs" role="group" [attr.aria-label]="'shell.preferences' | transloco">
+        <button
+          type="button"
+          class="tool lang"
+          [matMenuTriggerFor]="langMenu"
+          [attr.aria-label]="'shell.language' | transloco"
+          [matTooltip]="'shell.language' | transloco"
+          matTooltipPosition="right"
+        >
+          <mat-icon aria-hidden="true">translate</mat-icon>
+          <span class="meta" aria-hidden="true">{{ lang().toUpperCase() }}</span>
+        </button>
+        <button
+          type="button"
+          class="tool"
+          (click)="theme.toggle()"
+          [attr.aria-label]="'shell.toggleTheme' | transloco"
+          [matTooltip]="'shell.toggleTheme' | transloco"
+          matTooltipPosition="right"
+        >
+          <mat-icon aria-hidden="true">{{ theme.mode() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
+        </button>
+      </div>
+
+      <div class="account">
+        <a
+          class="row profile"
+          [routerLink]="profileItem.route"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="collapsed() ? (profileItem.labelKey | transloco) : null"
+          [matTooltip]="profileItem.labelKey | transloco"
+          matTooltipPosition="right"
+          (click)="navigated()"
+        >
+          <mat-icon class="avatar" aria-hidden="true">{{ profileItem.icon }}</mat-icon>
+          <span class="who label">
+            <span class="name">{{ user()?.fullName || (profileItem.labelKey | transloco) }}</span>
+            @if (user()?.roleName; as role) {
+              <span class="role">{{ role }}</span>
+            }
+          </span>
+        </a>
+        <button
+          type="button"
+          class="tool logout"
+          (click)="logout.emit()"
+          [attr.aria-label]="'shell.logout' | transloco"
+          [matTooltip]="'shell.logout' | transloco"
+          matTooltipPosition="right"
+        >
+          <mat-icon aria-hidden="true">logout</mat-icon>
+        </button>
+      </div>
     </div>
 
     <mat-menu #groupMenu="matMenu" xPosition="after">
@@ -171,8 +226,8 @@ import { ThemeService } from './theme.service';
       </ng-template>
     </mat-menu>
     <mat-menu #langMenu="matMenu" xPosition="after">
-      <button mat-menu-item type="button" (click)="setLang('es')">Español</button>
-      <button mat-menu-item type="button" (click)="setLang('en')">English</button>
+      <button mat-menu-item type="button" (click)="setLang('es')" [attr.aria-current]="lang() === 'es' ? 'true' : null">Español</button>
+      <button mat-menu-item type="button" (click)="setLang('en')" [attr.aria-current]="lang() === 'en' ? 'true' : null">English</button>
     </mat-menu>
   `,
   styleUrl: './sidenav.component.scss',
@@ -198,6 +253,10 @@ export class SidenavComponent {
       return this.auth.hasPermission(module, action);
     })
   );
+
+  /** Who is signed in, shown at the foot; the clinic's name sits under the wordmark. */
+  protected readonly user = computed(() => this.auth.currentUser());
+  protected readonly clinicName = computed(() => this.user()?.clinic?.name ?? null);
 
   protected readonly profileItem: NavLink = { id: 'profile', labelKey: 'shell.profile', icon: 'account_circle', route: '/perfil' };
 
