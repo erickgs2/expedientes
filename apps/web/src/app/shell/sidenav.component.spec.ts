@@ -48,7 +48,7 @@ function fakeAuth(permissions: string[] | null) {
 class BlankPage {}
 
 /** Every route the specs visit, each an empty page. */
-const ROUTES: Routes = ['', 'pacientes', 'admin/users', 'admin/roles'].map((path) => ({ path, component: BlankPage }));
+const ROUTES: Routes = ['', 'pacientes', 'admin/users'].map((path) => ({ path, component: BlankPage }));
 
 function configure(permissions: string[] | null, extraProviders: Provider[] = []) {
   TestBed.configureTestingModule({
@@ -83,6 +83,13 @@ describe('visibleNavItems', () => {
   it('prunes a group down to the children the user may see', () => {
     const admin = visibleNavItems(NAV_ITEMS, (p) => p === 'treatments:view').find((i) => i.id === 'admin');
     expect(admin?.children?.map((c) => c.id)).toEqual(['treatments']);
+  });
+
+  it('offers one entry for users and roles, with no separate roles screen', () => {
+    const admin = visibleNavItems(NAV_ITEMS, (p) => p === 'rbac-admin:view').find((i) => i.id === 'admin');
+    expect(admin?.children?.map((c) => c.route)).toEqual(['/admin/users']);
+    const all = NAV_ITEMS.flatMap((item) => [item, ...(item.children ?? [])]);
+    expect(all.some((item) => item.route === '/admin/roles')).toBe(false);
   });
 
   it('gives every item an icon', () => {
@@ -173,7 +180,7 @@ describe('SidenavComponent', () => {
     trigger?.click();
     fixture.detectChanges();
     const items = Array.from(document.querySelectorAll('.mat-mdc-menu-panel a[mat-menu-item]'));
-    expect(items.map((a) => a.getAttribute('href'))).toEqual(['/admin/users', '/admin/roles']);
+    expect(items.map((a) => a.getAttribute('href'))).toEqual(['/admin/users']);
   });
 
   it('never collapses as a drawer', () => {

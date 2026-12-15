@@ -64,7 +64,7 @@ import { AdminRole, UsersService } from './users.service';
   ],
 })
 export class InviteUserDialogComponent {
-  protected readonly data = inject<{ roles: AdminRole[] }>(MAT_DIALOG_DATA);
+  protected readonly data = inject<{ roles: AdminRole[]; roleId?: string }>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<InviteUserDialogComponent>);
   private readonly usersService = inject(UsersService);
   private readonly fb = inject(FormBuilder);
@@ -72,7 +72,7 @@ export class InviteUserDialogComponent {
 
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    roleId: [this.data.roles[0]?.id ?? '', Validators.required],
+    roleId: [this.data.roleId ?? this.data.roles[0]?.id ?? '', Validators.required],
   });
 
   protected async send(): Promise<void> {

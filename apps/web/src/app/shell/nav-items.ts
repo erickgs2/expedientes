@@ -48,7 +48,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'settings',
     children: [
       { id: 'users', labelKey: 'shell.nav.users', icon: 'manage_accounts', route: '/admin/users', permission: 'rbac-admin:view' },
-      { id: 'roles', labelKey: 'shell.nav.roles', icon: 'admin_panel_settings', route: '/admin/roles', permission: 'rbac-admin:view' },
       { id: 'treatments', labelKey: 'shell.nav.treatmentCatalog', icon: 'medical_services', route: '/admin/treatments', permission: 'treatments:view' },
       { id: 'clinic', labelKey: 'shell.nav.clinicSettings', icon: 'business', route: '/admin/clinic', permission: 'clinic-settings:view' },
       { id: 'plan', labelKey: 'shell.nav.plan', icon: 'workspace_premium', route: '/admin/plan', permission: 'clinic-settings:view' },

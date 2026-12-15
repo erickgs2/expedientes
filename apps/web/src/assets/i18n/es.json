@@ -13,7 +13,6 @@
     "nav": {
       "patients": "Pacientes",
       "users": "Usuarios",
-      "roles": "Roles",
       "treatments": "Tratamientos",
       "clinicSettings": "Datos de la clínica",
       "calendar": "Calendario",
@@ -54,11 +53,8 @@
   "rbacAdmin": {
     "users": {
       "title": "Usuarios",
-      "new": "Nuevo usuario",
       "name": "Nombre",
-      "email": "Correo electrónico",
       "role": "Rol",
-      "active": "Activo",
       "form": {
         "newTitle": "Nuevo usuario",
         "editTitle": "Editar usuario",
@@ -68,7 +64,9 @@
         "newPassword": "Nueva contraseña (opcional)",
         "role": "Rol",
         "language": "Idioma",
-        "active": "Activo"
+        "active": "Activo",
+        "selfLockedRole": "No puedes cambiar tu propio rol. Pídeselo a otra persona administradora.",
+        "selfLockedActive": "No puedes desactivar tu propia cuenta."
       }
     },
     "roles": {
@@ -87,6 +85,7 @@
       "treatments": "Tratamientos",
       "appointments": "Citas",
       "export": "Exportar",
+      "clinic-settings": "Datos de la clínica",
       "rbac-admin": "Administración de usuarios"
     },
     "permissionActions": {
@@ -103,6 +102,52 @@
       "pending": "Invitaciones pendientes",
       "expires": "vence el {{date}}",
       "revoke": "Cancelar"
+    },
+    "page": {
+      "peopleTitle": "Personas",
+      "state": "Estado",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "pending": "Pendiente",
+      "invitedBy": "Invitó {{name}}",
+      "actionsFor": "Acciones para {{name}}",
+      "revokeFor": "Cancelar la invitación a {{email}}",
+      "deactivate": "Desactivar",
+      "reactivate": "Reactivar",
+      "deactivated": "{{name}} ya no puede entrar a la clínica.",
+      "undo": "Deshacer",
+      "filterHint": "Elige un rol para ver solo a quienes lo tienen.",
+      "filterBy": "Rol: {{role}}",
+      "clearFilter": "Quitar el filtro por el rol {{role}}",
+      "editRole": "Editar el rol {{role}}",
+      "emptyRole": "Nadie tiene el rol {{role}} todavía.",
+      "emptyRoles": "Aún no hay roles. Crea uno para asignar permisos.",
+      "inviteWithRole": "Invitar con este rol",
+      "peopleError": "No se pudieron cargar las personas. No se puede editar nada hasta que vuelvan a cargar.",
+      "invitationsError": "No se pudieron cargar las invitaciones pendientes.",
+      "rolesError": "No se pudieron cargar los roles. No se puede editar nada hasta que vuelvan a cargar.",
+      "permissionsError": "No se pudieron cargar los permisos. Los roles no se pueden crear ni editar hasta que vuelvan a cargar.",
+      "retry": "Reintentar",
+      "selfDeactivate": "No puedes desactivar tu propia cuenta.",
+      "selfDeactivateLabel": "Desactivar (no disponible: no puedes desactivar tu propia cuenta)",
+      "confirmDeactivate": {
+        "title": "¿Desactivar a {{name}}?",
+        "message": "{{name}} ya no podrá entrar a la clínica. Sus registros se conservan y puedes reactivar su acceso cuando quieras.",
+        "action": "Desactivar"
+      },
+      "confirmRevoke": {
+        "title": "¿Cancelar esta invitación?",
+        "message": "El enlace enviado a {{email}} dejará de funcionar. Puedes volver a invitar a ese correo más tarde.",
+        "action": "Cancelar invitación"
+      },
+      "count": {
+        "people": { "one": "1 persona", "other": "{{count}} personas" },
+        "inactive": { "one": "1 inactiva", "other": "{{count}} inactivas" },
+        "invitations": { "one": "1 invitación pendiente", "other": "{{count}} invitaciones pendientes" },
+        "roles": { "one": "1 rol", "other": "{{count}} roles" },
+        "members": { "none": "Nadie lo tiene", "one": "1 persona", "other": "{{count}} personas" },
+        "permissions": { "one": "1 permiso", "other": "{{count}} permisos" }
+      }
     }
   },
   "patientDrive": {
