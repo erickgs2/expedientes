@@ -111,7 +111,7 @@ Pearl neutrals, graphite-blue ink, one deep raspberry-rose. Light and dark both 
 
 ## Layout
 
-Single column inside a 1120px page with an active-patient banner under a sticky header. Shortcut grids use `repeat(auto-fit, minmax(188px, 1fr))` with 12px gaps; summary widgets share the same tracks so each count sits above its shortcut. Rhythm is 8/12/16/24px.
+A side navigation beside a single column inside a 1120px page, with the active-patient banner at the top of the column. Shortcut grids use `repeat(auto-fit, minmax(188px, 1fr))` with 12px gaps; summary widgets share the same tracks so each count sits above its shortcut. Rhythm is 8/12/16/24px.
 
 ## Elevation & Depth
 
@@ -129,8 +129,8 @@ Material 3 flat/stroked in Mark Rose; destructive uses `color="warn"` behind a c
 ### Shortcut rows
 56px rows: ink icon, left-aligned label, hairline border. On hover or focus the border strengthens and a 6px rose dot appears at the right edge.
 
-### Header
-Sticky pearl bar with hairline, lotus-and-cloud logo and wordmark, text navigation. The active page carries a 5px rose dot under its label.
+### Side navigation
+A Proof Grey column behind one hairline: lotus-and-cloud logo and wordmark on top, 44px icon-and-label rows in the middle, and the account controls (Premium, profile, language, theme, sign out, collapse) at its foot. The active page carries a 6px rose dot at the row's right edge. Items come from one typed list (`shell/nav-items.ts`), filtered by permission. From 960px it is a fixed 248px rail that collapses to 72px of icons with tooltips, and the choice is remembered; Administration unfolds in place, or opens as a floating menu when collapsed. Below 960px it is an overlay drawer opened from a minimal sticky bar and closed on navigation. Signed-out screens show only that bar (logo, language, theme).
 
 ### Patient banner
 Proof Grey strip, 44px link, name in ink, CURP muted.
@@ -145,7 +145,7 @@ The operator's own surface, Operate mode, same world: a Proof Grey side navigati
 A blank face-map plate (registration crosses, dashed face with its midline and thirds, "Lám. 404" in tabular numerals) whose rose mark sits off the face, joined by a dotted leader to the empty spot where it belongs. The mark settles in once with an ease-out; nothing moves under reduced motion. Copy says what happened and offers the way back that fits the visitor: Today and Patients when signed in, sign-in otherwise, the portal under `/plataforma`.
 
 ### Plan comparison dialog
-Opened from "Conoce Premium" in the header (only on Free, only for whoever manages the plan). One hairline table, features as rows and Free/Premium as columns; Premium's column sits on Proof Grey and its differing values are set in 600. Included is an ink check, not included a muted dash, both labelled for screen readers. Prices load as skeletons. It informs and leads to the Plan screen; buying stays there.
+Opened from "Conoce Premium" in the side navigation (only on Free, only for whoever manages the plan). One hairline table, features as rows and Free/Premium as columns; Premium's column sits on Proof Grey and its differing values are set in 600. Included is an ink check, not included a muted dash, both labelled for screen readers. Prices load as skeletons. It informs and leads to the Plan screen; buying stays there.
 
 ### Archived record band
 On every screen of an archived patient: a Proof Grey plate behind a strong hairline, the archive icon in quiet ink, "Expediente archivado" in 600 with date and who archived it (tabular), the reason in ink, a one-line read-only note, and Restaurar as a stroked button. No rose in the band itself; only its actions carry the mark. The owner's purge appears beside it as a warn text button only once the five-year retention has passed, behind a dialog that asks for the patient's full name.

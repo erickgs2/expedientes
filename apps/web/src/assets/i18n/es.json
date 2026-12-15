@@ -4,6 +4,10 @@
     "toggleTheme": "Cambiar tema",
     "language": "Idioma",
     "menu": "Menú",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "collapseMenu": "Contraer menú",
+    "expandMenu": "Expandir menú",
     "logout": "Cerrar sesión",
     "nav": {
       "patients": "Pacientes",
