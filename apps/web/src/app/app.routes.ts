@@ -190,13 +190,10 @@ export const appRoutes: Routes = [
   {
     path: 'admin/users',
     canActivate: [authGuard, permissionGuard('rbac-admin', 'view')],
-    loadComponent: () => import('./rbac-admin/users/user-list.component').then((m) => m.UserListComponent),
+    loadComponent: () => import('./rbac-admin/users-admin.component').then((m) => m.UsersAdminComponent),
   },
-  {
-    path: 'admin/roles',
-    canActivate: [authGuard, permissionGuard('rbac-admin', 'view')],
-    loadComponent: () => import('./rbac-admin/roles/role-list.component').then((m) => m.RoleListComponent),
-  },
+  // Roles are managed beside the people who hold them; old links land there.
+  { path: 'admin/roles', redirectTo: 'admin/users', pathMatch: 'full' },
   {
     path: 'admin/treatments',
     canActivate: [authGuard, permissionGuard('treatments', 'view')],

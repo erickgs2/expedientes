@@ -1,12 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../auth/auth.service';
+import { confirmDeactivation } from '../confirm-action-dialog.component';
 import { AdminRole, AdminUser, UsersService } from './users.service';
 
 export interface UserFormDialogData {
@@ -56,6 +59,10 @@ export interface UserFormDialogData {
               <mat-option [value]="role.id">{{ role.name }}</mat-option>
             }
           </mat-select>
+          @if (isSelf) {
+            <!-- The form field wires mat-hint into the select's aria-describedby. -->
+            <mat-hint>{{ 'rbacAdmin.users.form.selfLockedRole' | transloco }}</mat-hint>
+          }
         </mat-form-field>
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>{{ 'rbacAdmin.users.form.language' | transloco }}</mat-label>
@@ -65,25 +72,34 @@ export interface UserFormDialogData {
           </mat-select>
         </mat-form-field>
         @if (data.user) {
-          <mat-checkbox formControlName="active">
+          <mat-checkbox formControlName="active" [aria-describedby]="isSelf ? 'self-locked-hint' : ''">
             {{ 'rbacAdmin.users.form.active' | transloco }}
           </mat-checkbox>
+          @if (isSelf) {
+            <p id="self-locked-hint" class="hint">{{ 'rbacAdmin.users.form.selfLockedActive' | transloco }}</p>
+          }
         }
       </form>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
-      <button mat-flat-button color="primary" [disabled]="form.invalid || saving()" (click)="save()">
+      <button mat-button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
+      <button mat-flat-button color="primary" type="button" [disabled]="form.invalid || saving()" (click)="save()">
         {{ 'common.save' | transloco }}
       </button>
     </mat-dialog-actions>
   `,
-  styles: [`.full-width { width: 100%; display: block; }`],
+  styles: [
+    `.full-width { width: 100%; display: block; }
+     .hint { margin: 0 0 0 40px; font-size: 12px; color: var(--mat-sys-on-surface-variant); }`,
+  ],
 })
 export class UserFormDialogComponent {
   protected readonly dialogRef = inject(MatDialogRef<UserFormDialogComponent>);
   private readonly usersService = inject(UsersService);
   private readonly fb = inject(FormBuilder);
+  private readonly dialog = inject(MatDialog);
+  private readonly transloco = inject(TranslocoService);
+  private readonly auth = inject(AuthService);
 
   protected readonly saving = signal(false);
 
@@ -96,22 +112,38 @@ export class UserFormDialogComponent {
   // surface this; `npx nx build web` does.
   protected readonly data = inject<UserFormDialogData>(MAT_DIALOG_DATA);
 
+  /**
+   * Nobody can lock themselves out: on your own account the role and the access stay as they are,
+   * whoever opened this dialog. Disabled controls are also left out of what is saved.
+   */
+  protected readonly isSelf = !!this.data.user && this.data.user.id === this.auth.currentUser()?.id;
+
   protected readonly form = this.fb.group({
     fullName: [this.data.user?.fullName ?? '', Validators.required],
     email: [this.data.user?.email ?? '', this.data.user ? [] : [Validators.required, Validators.email]],
     password: ['', this.data.user ? [] : [Validators.required]],
-    roleId: [this.data.user?.roleId ?? this.data.roles[0]?.id ?? '', Validators.required],
+    roleId: [
+      { value: this.data.user?.roleId ?? this.data.roles[0]?.id ?? '', disabled: this.isSelf },
+      Validators.required,
+    ],
     language: [this.data.user?.language ?? 'es', Validators.required],
-    active: [this.data.user?.active ?? true],
+    active: [{ value: this.data.user?.active ?? true, disabled: this.isSelf }],
   });
 
   async save(): Promise<void> {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.saving()) return;
     this.saving.set(true);
     const value = this.form.value;
     try {
-      if (this.data.user) {
-        await this.usersService.updateUser(this.data.user.id, {
+      const user = this.data.user;
+      if (user) {
+        // Turning access off here asks the same question as Deactivate in the person menu.
+        if (user.active && value.active === false) {
+          if (this.isSelf) return;
+          const ok = await firstValueFrom(confirmDeactivation(this.dialog, this.transloco, user.fullName));
+          if (!ok) return;
+        }
+        await this.usersService.updateUser(user.id, {
           fullName: value.fullName ?? undefined,
           roleId: value.roleId ?? undefined,
           language: value.language ?? undefined,

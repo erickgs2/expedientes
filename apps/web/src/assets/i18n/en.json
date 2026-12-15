@@ -13,7 +13,6 @@
     "nav": {
       "patients": "Patients",
       "users": "Users",
-      "roles": "Roles",
       "treatments": "Treatments",
       "clinicSettings": "Clinic details",
       "calendar": "Calendar",
@@ -54,11 +53,8 @@
   "rbacAdmin": {
     "users": {
       "title": "Users",
-      "new": "New user",
       "name": "Name",
-      "email": "Email",
       "role": "Role",
-      "active": "Active",
       "form": {
         "newTitle": "New user",
         "editTitle": "Edit user",
@@ -68,7 +64,9 @@
         "newPassword": "New password (optional)",
         "role": "Role",
         "language": "Language",
-        "active": "Active"
+        "active": "Active",
+        "selfLockedRole": "You can't change your own role. Ask another administrator.",
+        "selfLockedActive": "You can't deactivate your own account."
       }
     },
     "roles": {
@@ -87,6 +85,7 @@
       "treatments": "Treatments",
       "appointments": "Appointments",
       "export": "Export",
+      "clinic-settings": "Clinic details",
       "rbac-admin": "User administration"
     },
     "permissionActions": {
@@ -103,6 +102,52 @@
       "pending": "Pending invitations",
       "expires": "expires {{date}}",
       "revoke": "Cancel"
+    },
+    "page": {
+      "peopleTitle": "People",
+      "state": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "pending": "Pending",
+      "invitedBy": "Invited by {{name}}",
+      "actionsFor": "Actions for {{name}}",
+      "revokeFor": "Cancel the invitation to {{email}}",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deactivated": "{{name}} can no longer sign in to the clinic.",
+      "undo": "Undo",
+      "filterHint": "Choose a role to see only the people who hold it.",
+      "filterBy": "Role: {{role}}",
+      "clearFilter": "Clear the {{role}} role filter",
+      "editRole": "Edit the {{role}} role",
+      "emptyRole": "Nobody holds the {{role}} role yet.",
+      "emptyRoles": "No roles yet. Create one to grant permissions.",
+      "inviteWithRole": "Invite with this role",
+      "peopleError": "People could not be loaded. Nothing can be edited until they load again.",
+      "invitationsError": "Pending invitations could not be loaded.",
+      "rolesError": "Roles could not be loaded. Nothing can be edited until they load again.",
+      "permissionsError": "Permissions could not be loaded. Roles can't be created or edited until they load again.",
+      "retry": "Try again",
+      "selfDeactivate": "You can't deactivate your own account.",
+      "selfDeactivateLabel": "Deactivate (unavailable: you can't deactivate your own account)",
+      "confirmDeactivate": {
+        "title": "Deactivate {{name}}?",
+        "message": "{{name}} will no longer be able to sign in. Their records are kept, and you can restore their access at any time.",
+        "action": "Deactivate"
+      },
+      "confirmRevoke": {
+        "title": "Cancel this invitation?",
+        "message": "The link sent to {{email}} will stop working. You can invite that address again later.",
+        "action": "Cancel invitation"
+      },
+      "count": {
+        "people": { "one": "1 person", "other": "{{count}} people" },
+        "inactive": { "one": "1 inactive", "other": "{{count}} inactive" },
+        "invitations": { "one": "1 pending invitation", "other": "{{count}} pending invitations" },
+        "roles": { "one": "1 role", "other": "{{count}} roles" },
+        "members": { "none": "Nobody holds it", "one": "1 person", "other": "{{count}} people" },
+        "permissions": { "one": "1 permission", "other": "{{count}} permissions" }
+      }
     }
   },
   "patientDrive": {
