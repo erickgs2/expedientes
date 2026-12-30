@@ -1,5 +1,9 @@
 {
   "shell": {
+    "footer": {
+      "developedBy": "Developed by",
+      "legalNav": "Legal information"
+    },
     "title": "MedCloud",
     "toggleTheme": "Toggle theme",
     "language": "Language",

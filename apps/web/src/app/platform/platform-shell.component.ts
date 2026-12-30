@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AppFooterComponent } from '../shared/app-footer/app-footer.component';
 import { ThemeService } from '../shell/theme.service';
 import { PlatformService } from './platform.service';
 
@@ -12,7 +13,7 @@ import { PlatformService } from './platform.service';
 @Component({
   selector: 'app-platform-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, AppFooterComponent],
   template: `
     <div class="frame">
       <aside class="side">
@@ -43,9 +44,12 @@ import { PlatformService } from './platform.service';
           </div>
         </div>
       </aside>
-      <main class="main">
-        <router-outlet />
-      </main>
+      <div class="content">
+        <main class="main">
+          <router-outlet />
+        </main>
+        <app-footer />
+      </div>
     </div>
   `,
   styles: [
@@ -138,7 +142,13 @@ import { PlatformService } from './platform.service';
         gap: 4px;
         margin-top: 4px;
       }
+      .content {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
       .main {
+        flex: 1 0 auto;
         padding: 24px 28px 48px;
         min-width: 0;
       }

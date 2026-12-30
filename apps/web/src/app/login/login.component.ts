@@ -83,7 +83,7 @@ import { AuthService } from '../auth/auth.service';
         display: flex;
         justify-content: center;
         align-items: flex-start;
-        padding: 12vh 16px 32px;
+        padding: 10vh 16px 32px;
       }
       .login-card {
         width: 100%;
