@@ -152,6 +152,27 @@ html[data-theme='dark'] {
   }
 }
 
+// The developer's mark in the footer: three greys per theme.
+:root {
+  --gandras-1: #5f5e59;
+  --gandras-2: #85847e;
+  --gandras-3: #96958f;
+}
+
+html[data-theme='dark'] {
+  --gandras-1: #aba9a3;
+  --gandras-2: #85847e;
+  --gandras-3: #74736d;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    --gandras-1: #aba9a3;
+    --gandras-2: #85847e;
+    --gandras-3: #74736d;
+  }
+}
+
 // Loading placeholders in the shape of what will arrive, instead of a spinner over content.
 .skeleton {
   display: block;

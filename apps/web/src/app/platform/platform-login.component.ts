@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { AppFooterComponent } from '../shared/app-footer/app-footer.component';
 import { AuthShellComponent } from '../public/auth-shell.component';
 import type { PlatformTotpSetup } from '@expedientes/shared-types';
 import { PlatformService } from './platform.service';
@@ -18,7 +19,7 @@ type Step = 'password' | 'totp' | 'setup';
 @Component({
   selector: 'app-platform-login',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, AuthShellComponent],
+  imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, AuthShellComponent, AppFooterComponent],
   template: `
     <app-auth-shell>
       @switch (step()) {
@@ -88,9 +89,18 @@ type Step = 'password' | 'totp' | 'setup';
         </form>
       </ng-template>
     </app-auth-shell>
+    <app-footer />
   `,
   styles: [
     `
+      :host {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+      app-auth-shell {
+        flex: 1 0 auto;
+      }
       h1 {
         font-size: 18px;
         margin: 0 0 6px;

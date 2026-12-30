@@ -16,6 +16,7 @@ import {
 } from './legal/pending-legal-dialog.component';
 import { ThemeService } from './shell/theme.service';
 import { PatientBannerComponent } from './patient-drive/patient-banner.component';
+import { AppFooterComponent } from './shared/app-footer/app-footer.component';
 import { BrandMarkComponent } from './shell/brand-mark.component';
 import { SidenavComponent } from './shell/sidenav.component';
 
@@ -36,6 +37,7 @@ export const HANDSET_QUERY = '(max-width: 959.98px)';
     PatientBannerComponent,
     BrandMarkComponent,
     SidenavComponent,
+    AppFooterComponent,
   ],
   template: `
     @if (!onPlatform()) {
@@ -93,6 +95,7 @@ export const HANDSET_QUERY = '(max-width: 959.98px)';
             <main class="page-content">
               <router-outlet></router-outlet>
             </main>
+            <app-footer />
           </div>
         </mat-sidenav-content>
       </mat-sidenav-container>
@@ -128,6 +131,11 @@ export const HANDSET_QUERY = '(max-width: 959.98px)';
       .main-col {
         flex: 1 1 auto;
         min-width: 0;
+        /* A column at least one screen tall, so the footer rests at the bottom of short pages. */
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+        box-sizing: border-box;
       }
       .topbar {
         position: sticky;
@@ -159,7 +167,10 @@ export const HANDSET_QUERY = '(max-width: 959.98px)';
         flex: 1 1 auto;
       }
       .page-content {
-        max-width: 1120px;
+        flex: 1 0 auto;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 1168px; /* 1120px of content plus its padding */
         margin: 0 auto;
         padding: 24px;
         padding-left: calc(24px + env(safe-area-inset-left));
